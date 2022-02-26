@@ -1,22 +1,22 @@
-import { mount } from 'enzyme';
-import wait from 'waait';
-import toJSON from 'enzyme-to-json';
+import { render, screen } from '@testing-library/react';
+import { MockedProvider } from '@apollo/react-testing';
 import Nav from '../components/Nav';
 import { CURRENT_USER_QUERY } from '../components/User';
-import { MockedProvider } from 'react-apollo/test-utils';
 import { fakeUser, fakeCartItem } from '../lib/testUtils';
+import { CartStateProvider } from '../lib/cartState';
 
+// Make some Mocks for being logged out, logged in, and loggedin with cart items
 const notSignedInMocks = [
   {
     request: { query: CURRENT_USER_QUERY },
-    result: { data: { me: null } },
+    result: { data: { authenticatedItem: null } },
   },
 ];
 
 const signedInMocks = [
   {
     request: { query: CURRENT_USER_QUERY },
-    result: { data: { me: fakeUser() } },
+    result: { data: { authenticatedItem: fakeUser() } },
   },
 ];
 
@@ -25,52 +25,55 @@ const signedInMocksWithCartItems = [
     request: { query: CURRENT_USER_QUERY },
     result: {
       data: {
-        me: {
-          ...fakeUser(),
-          cart: [fakeCartItem(), fakeCartItem(), fakeCartItem()],
-        },
+        authenticatedItem: fakeUser({
+          cart: [fakeCartItem()],
+        }),
       },
     },
   },
 ];
 
 describe('<Nav/>', () => {
-  it('renders a minimal nav when signed out', async () => {
-    const wrapper = mount(
-      <MockedProvider mocks={notSignedInMocks}>
-        <Nav />
-      </MockedProvider>
+  it('Renders and minimal nav when signed out', () => {
+    const { container, debug } = render(
+      <CartStateProvider>
+        <MockedProvider mocks={notSignedInMocks}>
+          <Nav />
+        </MockedProvider>
+      </CartStateProvider>
     );
-    await wait();
-    wrapper.update();
-    // console.log(wrapper.debug());
-    const nav = wrapper.find('ul[data-test="nav"]');
-    expect(toJSON(nav)).toMatchSnapshot();
+    expect(container).toHaveTextContent('Sign In');
+    expect(container).toMatchSnapshot();
+    const link = screen.getByText('Sign In');
+    expect(link).toHaveAttribute('href', '/signin');
+    const productsLink = screen.getByText('Products');
+    expect(productsLink).toBeInTheDocument();
+    expect(productsLink).toHaveAttribute('href', '/products');
   });
 
-  it('renders full nav when signed in', async () => {
-    const wrapper = mount(
-      <MockedProvider mocks={signedInMocks}>
-        <Nav />
-      </MockedProvider>
+  it('renders a full nav when signed in', async () => {
+    const { container, debug } = render(
+      <CartStateProvider>
+        <MockedProvider mocks={signedInMocks}>
+          <Nav />
+        </MockedProvider>
+      </CartStateProvider>
     );
-    await wait();
-    wrapper.update();
-    const nav = wrapper.find('ul[data-test="nav"]');
-    expect(nav.children().length).toBe(6);
-    expect(nav.text()).toContain('Sign Out');
+    await screen.findByText('Account');
+    expect(container).toMatchSnapshot();
+    expect(container).toHaveTextContent('Sign Out');
+    expect(container).toHaveTextContent('My Cart');
   });
 
-  it('renders the amount of items in the cart', async () => {
-    const wrapper = mount(
-      <MockedProvider mocks={signedInMocksWithCartItems}>
-        <Nav />
-      </MockedProvider>
+  it('rendres the amount of items in the cart', async () => {
+    const { container, debug } = render(
+      <CartStateProvider>
+        <MockedProvider mocks={signedInMocksWithCartItems}>
+          <Nav />
+        </MockedProvider>
+      </CartStateProvider>
     );
-    await wait();
-    wrapper.update();
-    const nav = wrapper.find('[data-test="nav"]');
-    const count = nav.find('div.count');
-    expect(toJSON(count)).toMatchSnapshot();
+    await screen.findByText('Account');
+    expect(screen.getByText('3')).toBeInTheDocument();
   });
 });

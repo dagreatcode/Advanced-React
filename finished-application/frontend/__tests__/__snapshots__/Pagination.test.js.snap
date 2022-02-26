@@ -1,67 +1,37 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`<Pagination/> renders pagination for 18 items 1`] = `
-<div
-  className="PaginationStyles-aduuar-0 ewJsCc"
-  data-test="pagination"
->
-  <SideEffect(Head)>
-    <Head />
-  </SideEffect(Head)>
-  <Link
-    href={
-      Object {
-        "pathname": "items",
-        "query": Object {
-          "page": 0,
-        },
-      }
-    }
-    prefetch={true}
+<div>
+  <div
+    class="PaginationStyles-sc-aduuar-0 RkPQu"
+    data-testid="pagination"
   >
     <a
-      aria-disabled={true}
-      className="prev"
-      href="items?page=0"
-      onClick={[Function]}
+      aria-disabled="true"
+      href="/products/0"
     >
       ← Prev
     </a>
-  </Link>
-  <p>
-    Page 
-    1
-     of
-    <span
-      className="totalPages"
-    >
-      5
-    </span>
-    !
-  </p>
-  <p>
-    18
-     Items Total
-  </p>
-  <Link
-    href={
-      Object {
-        "pathname": "items",
-        "query": Object {
-          "page": 2,
-        },
-      }
-    }
-    prefetch={true}
-  >
+    <p>
+      Page 
+      1
+       of 
+      <span
+        data-testid="pageCount"
+      >
+        9
+      </span>
+    </p>
+    <p>
+      18
+       Items Total
+    </p>
     <a
-      aria-disabled={false}
-      className="next"
-      href="items?page=2"
-      onClick={[Function]}
+      aria-disabled="false"
+      href="/products/2"
     >
       Next →
     </a>
-  </Link>
+  </div>
 </div>
 `;
